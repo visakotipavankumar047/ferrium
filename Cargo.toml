@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/ferrum-types",
+    "crates/ferrum-ingest",
+    "crates/ferrum-index",
+    "crates/ferrum-store",
+    "crates/ferrum-openai",
+    "crates/ferrum-rag",
+    "crates/ferrum-eval",
+    "crates/ferrum-cli",
+    "crates/ferrum-desktop",
+]
+default-members = ["crates/ferrum-desktop"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+bytes = "1.12.2"
+chrono = { version = "0.4.46", default-features = false, features = ["clock", "std"] }
+dotenvy = "0.15.7"
+eframe = "0.38.1"
+egui = "0.38.1"
+lopdf = "0.48.0"
+reqwest = { version = "0.13.5", features = ["json"] }
+rfd = "0.18.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["full"] }
+tokio-util = "0.7.20"
+tracing = "0.1.45"
+unicode-normalization = "0.1.26"
+uuid = "1.29.3"

@@ -1,0 +1,8 @@
+[package]
+name = "ferrum-index"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ferrum-types = { path = "../ferrum-types" }
+sha2.workspace = true

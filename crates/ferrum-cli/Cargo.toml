@@ -1,0 +1,21 @@
+[package]
+name = "ferrum-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ferrum"
+path = "src/main.rs"
+
+[dependencies]
+dotenvy.workspace = true
+ferrum-eval = { path = "../ferrum-eval" }
+ferrum-index = { path = "../ferrum-index" }
+ferrum-ingest = { path = "../ferrum-ingest" }
+ferrum-openai = { path = "../ferrum-openai" }
+ferrum-rag = { path = "../ferrum-rag" }
+ferrum-store = { path = "../ferrum-store" }
+ferrum-types = { path = "../ferrum-types" }
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

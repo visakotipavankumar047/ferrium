@@ -1,0 +1,13 @@
+[package]
+name = "ferrum-openai"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+bytes.workspace = true
+ferrum-types = { path = "../ferrum-types" }
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

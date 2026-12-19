@@ -1,0 +1,12 @@
+[package]
+name = "ferrum-store"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chrono.workspace = true
+ferrum-index = { path = "../ferrum-index" }
+ferrum-types = { path = "../ferrum-types" }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true

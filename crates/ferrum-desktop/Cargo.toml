@@ -1,0 +1,18 @@
+[package]
+name = "ferrum-desktop"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+dotenvy.workspace = true
+eframe.workspace = true
+egui.workspace = true
+ferrum-eval = { path = "../ferrum-eval" }
+ferrum-index = { path = "../ferrum-index" }
+ferrum-openai = { path = "../ferrum-openai" }
+ferrum-rag = { path = "../ferrum-rag" }
+ferrum-store = { path = "../ferrum-store" }
+ferrum-types = { path = "../ferrum-types" }
+rfd.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

@@ -1,0 +1,16 @@
+[package]
+name = "ferrum-rag"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ferrum-index = { path = "../ferrum-index" }
+ferrum-ingest = { path = "../ferrum-ingest" }
+ferrum-openai = { path = "../ferrum-openai" }
+ferrum-store = { path = "../ferrum-store" }
+ferrum-types = { path = "../ferrum-types" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
