@@ -5,19 +5,33 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 VERSION="${FERRUM_VERSION:-0.1.0}"
-ARCH="$(uname -m)"
+TARGET_TRIPLE="${TARGET_TRIPLE:-}"
+if [ -n "$TARGET_TRIPLE" ]; then
+    case "$TARGET_TRIPLE" in
+        aarch64-*) ARCH="arm64" ;;
+        x86_64-*)  ARCH="x86_64" ;;
+        *)         ARCH="$TARGET_TRIPLE" ;;
+    esac
+    BIN_PATH="$ROOT_DIR/target/$TARGET_TRIPLE/release/ferrum-desktop"
+    BUILD_CMD=(cargo build --release -p ferrum-desktop --target "$TARGET_TRIPLE")
+else
+    ARCH="$(uname -m)"
+    BIN_PATH="$ROOT_DIR/target/release/ferrum-desktop"
+    BUILD_CMD=(cargo build --release -p ferrum-desktop)
+fi
+
 DIST_DIR="$ROOT_DIR/dist"
 APP_DIR="$DIST_DIR/Ferrum.app"
 ICONSET_DIR="$DIST_DIR/Ferrum.iconset"
 DMG_STAGE="$DIST_DIR/dmg_stage"
 
 echo "==> Building ferrum-desktop (release) for macOS ($ARCH)..."
-cargo build --release -p ferrum-desktop
+"${BUILD_CMD[@]}"
 
 rm -rf "$APP_DIR" "$ICONSET_DIR" "$DMG_STAGE"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources" "$ICONSET_DIR"
 
-cp "$ROOT_DIR/target/release/ferrum-desktop" "$APP_DIR/Contents/MacOS/ferrum-desktop"
+cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/ferrum-desktop"
 chmod +x "$APP_DIR/Contents/MacOS/ferrum-desktop"
 
 echo "==> Generating Ferrum.icns app icon..."

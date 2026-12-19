@@ -11,19 +11,20 @@ permissions:
 
 jobs:
   build-macos:
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-14
     strategy:
       matrix:
         include:
-          - os: macos-14
-            arch: arm64
-          - os: macos-13
-            arch: x86_64
+          - arch: arm64
+            target: aarch64-apple-darwin
+          - arch: x86_64
+            target: x86_64-apple-darwin
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
       - name: Lint workspace (clippy -D warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
@@ -32,6 +33,7 @@ jobs:
       - name: Package Ferrum.app, DMG, and ZIP
         env:
           FERRUM_VERSION: ${{ github.ref_name }}
+          TARGET_TRIPLE: ${{ matrix.target }}
         run: |
           chmod +x scripts/package_macos.sh
           ./scripts/package_macos.sh
