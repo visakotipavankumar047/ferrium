@@ -52,13 +52,18 @@ pub fn spawn_coordinator(
     {
         let s = store.lock().unwrap();
         if let Ok(Some(saved_json)) = s.load_setting("app_config")
-            && let Ok(saved_cfg) = serde_json::from_str::<AppConfig>(&saved_json)
+            && let Ok(mut saved_cfg) = serde_json::from_str::<AppConfig>(&saved_json)
         {
-            // Keep env-derived storage paths if saved config matches, while honoring persisted UI/model prefs.
+            // Keep active runtime storage paths so a .app bundle launch never inherits relative ./data paths.
+            saved_cfg.database_path = initial_cfg.database_path.clone();
+            saved_cfg.documents_path = initial_cfg.documents_path.clone();
+            saved_cfg.vector_index_path = initial_cfg.vector_index_path.clone();
+            saved_cfg.cache_path = initial_cfg.cache_path.clone();
+            saved_cfg.log_directory = initial_cfg.log_directory.clone();
             initial_cfg = saved_cfg;
         }
     }
-    let api_key = ApiKey::from_env();
+    let api_key = ApiKey::from_env_or_keychain();
     let provider: Arc<dyn LlmProvider> = Arc::new(OpenAiClient::from_config(&initial_cfg, api_key)?);
 
     let spec = EmbeddingSpec::openai_default(&initial_cfg.embedding_model, initial_cfg.embedding_dims);
@@ -910,6 +915,11 @@ async fn coordinator_loop(
             }
             AppCommand::SetApiKey { raw_key } => {
                 let parsed = raw_key.and_then(ApiKey::new);
+                if let Some(k) = &parsed {
+                    k.save_to_keychain();
+                } else {
+                    ApiKey::clear_keychain();
+                }
                 provider.set_api_key(parsed);
                 emit(
                     &ev_tx,

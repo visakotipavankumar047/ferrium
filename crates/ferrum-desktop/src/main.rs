@@ -11,6 +11,9 @@ use std::sync::Arc;
 
 fn main() -> eframe::Result<()> {
     dotenvy::dotenv().ok();
+    if let Some(support_dir) = AppConfig::macos_app_support_dir() {
+        dotenvy::from_path(support_dir.join(".env")).ok();
+    }
     let config = AppConfig::from_env();
 
     let rt = tokio::runtime::Builder::new_multi_thread()

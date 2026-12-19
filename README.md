@@ -208,6 +208,27 @@ Copy `.env.example` to `.env` and set `OPENAI_API_KEY` and `OPENAI_GENERATION_MO
 
 ---
 
+## Download & Run as a macOS Application
+
+### Option A: Download from GitHub Releases
+1. Push a release tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`) or run the **Release macOS App** GitHub Actions workflow (`.github/workflows/release-macos.yml`).
+2. Download `Ferrum-macOS-arm64.dmg` (Apple Silicon) or `Ferrum-macOS-x86_64.dmg` (Intel) — or the `.zip` archive — from GitHub Releases.
+3. Open the `.dmg` and drag **Ferrum.app** into `/Applications`.
+4. **First launch (unsigned/ad-hoc build):** Right-click `Ferrum.app` in Finder and choose **Open** -> **Open** (standard macOS prompt for unsigned apps downloaded from the internet).
+5. Open **Settings** inside Ferrum to enter your OpenAI API key (saved to macOS Keychain under `com.ferrum.openai`). When launched as a `.app` bundle, Ferrum automatically stores its SQLite database, imported documents, and HNSW snapshots in `~/Library/Application Support/Ferrum/`.
+
+### Option B: Build `Ferrum.app`, `.dmg`, and `.zip` Locally from Git
+```bash
+git clone <your-repo-url> ferrum
+cd ferrum
+chmod +x scripts/package_macos.sh
+./scripts/package_macos.sh
+open dist/Ferrum.app
+```
+Outputs in `dist/` (ignored by git): `Ferrum.app`, `Ferrum-macOS-<arch>.dmg`, and `Ferrum-macOS-<arch>.zip`.
+
+---
+
 ## Build, Run & Verification
 
 ```bash

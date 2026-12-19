@@ -38,18 +38,19 @@ pub struct AppConfig {
 
 impl Default for AppConfig {
     fn default() -> Self {
+        let base = default_workspace_root();
         Self {
             app_name: "Ferrum".to_string(),
             openai_base_url: "https://api.openai.com/v1".to_string(),
             embedding_model: "text-embedding-3-small".to_string(),
             embedding_dims: 1536,
-            generation_model: String::new(),
+            generation_model: "gpt-4.1-mini".to_string(),
             max_output_tokens: 2048,
-            database_path: PathBuf::from("./data/ferrum.db"),
-            documents_path: PathBuf::from("./data/documents"),
-            vector_index_path: PathBuf::from("./data/indexes"),
-            cache_path: PathBuf::from("./data/cache"),
-            log_directory: PathBuf::from("./logs"),
+            database_path: base.join("data/ferrum.db"),
+            documents_path: base.join("data/documents"),
+            vector_index_path: base.join("data/indexes"),
+            cache_path: base.join("data/cache"),
+            log_directory: base.join("logs"),
             chunk: ChunkConfig::default(),
             max_file_size_mb: 50,
             max_pdf_pages: 500,
@@ -74,6 +75,13 @@ impl Default for AppConfig {
 }
 
 impl AppConfig {
+    /// Returns macOS `~/Library/Application Support/Ferrum` when running from a `.app` bundle
+    /// or Finder (`cwd == /`), or `None` when running from a local project directory.
+    pub fn macos_app_support_dir() -> Option<PathBuf> {
+        let home = std::env::var_os("HOME").map(PathBuf::from)?;
+        Some(home.join("Library/Application Support/Ferrum"))
+    }
+
     pub fn from_env() -> Self {
         let mut cfg = Self::default();
         if let Ok(v) = std::env::var("APP_NAME")
@@ -259,6 +267,22 @@ impl AppConfig {
         }
         Ok(())
     }
+}
+
+fn default_workspace_root() -> PathBuf {
+    let in_bundle = std::env::current_exe()
+        .ok()
+        .is_some_and(|p| p.to_string_lossy().contains(".app/Contents/MacOS"));
+    let cwd_is_root = std::env::current_dir()
+        .ok()
+        .is_some_and(|p| p == std::path::Path::new("/"));
+
+    if (in_bundle || cwd_is_root)
+        && let Some(dir) = AppConfig::macos_app_support_dir()
+    {
+        return dir;
+    }
+    PathBuf::from(".")
 }
 
 fn env_parse<T: std::str::FromStr>(key: &str) -> Option<T> {

@@ -18,6 +18,70 @@ impl ApiKey {
         std::env::var("OPENAI_API_KEY").ok().and_then(Self::new)
     }
 
+    pub fn from_env_or_keychain() -> Option<Self> {
+        Self::from_env().or_else(Self::load_from_keychain)
+    }
+
+    #[cfg(target_os = "macos")]
+    pub fn load_from_keychain() -> Option<Self> {
+        let out = std::process::Command::new("/usr/bin/security")
+            .args([
+                "find-generic-password",
+                "-a",
+                "ferrum",
+                "-s",
+                "com.ferrum.openai",
+                "-w",
+            ])
+            .output()
+            .ok()?;
+        if !out.status.success() {
+            return None;
+        }
+        let s = String::from_utf8(out.stdout).ok()?;
+        Self::new(s)
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    pub fn load_from_keychain() -> Option<Self> {
+        None
+    }
+
+    #[cfg(target_os = "macos")]
+    pub fn save_to_keychain(&self) {
+        let _ = std::process::Command::new("/usr/bin/security")
+            .args([
+                "add-generic-password",
+                "-U",
+                "-a",
+                "ferrum",
+                "-s",
+                "com.ferrum.openai",
+                "-w",
+                self.expose(),
+            ])
+            .output();
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    pub fn save_to_keychain(&self) {}
+
+    #[cfg(target_os = "macos")]
+    pub fn clear_keychain() {
+        let _ = std::process::Command::new("/usr/bin/security")
+            .args([
+                "delete-generic-password",
+                "-a",
+                "ferrum",
+                "-s",
+                "com.ferrum.openai",
+            ])
+            .output();
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    pub fn clear_keychain() {}
+
     pub fn expose(&self) -> &str {
         &self.0
     }
