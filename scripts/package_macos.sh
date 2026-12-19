@@ -5,6 +5,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 VERSION="${FERRUM_VERSION:-0.1.0}"
+VERSION="${VERSION#v}"
+if [ "$VERSION" = "main" ] || [ -z "$VERSION" ]; then
+    VERSION="0.1.0"
+fi
 TARGET_TRIPLE="${TARGET_TRIPLE:-}"
 if [ -n "$TARGET_TRIPLE" ]; then
     case "$TARGET_TRIPLE" in
@@ -184,7 +188,10 @@ echo "==> Packaging $DMG_PATH..."
 mkdir -p "$DMG_STAGE"
 cp -R "$APP_DIR" "$DMG_STAGE/Ferrum.app"
 ln -s /Applications "$DMG_STAGE/Applications"
-hdiutil create -volname "Ferrum" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+hdiutil create -volname "Ferrum" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null || {
+    sleep 2
+    hdiutil create -volname "Ferrum" -srcfolder "$DMG_STAGE" -ov -format UDZO "$DMG_PATH" >/dev/null
+}
 rm -rf "$DMG_STAGE"
 
 echo ""
